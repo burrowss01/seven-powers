@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Seven Powers</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A solo strategy game set in Europe in 1901. Lead one of seven great powers against six computer opponents.">
+<meta name="theme-color" content="#0d323b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Seven Powers">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Federo&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Seven Powers</h1>
+    <div id="when" aria-live="polite"></div>
+    <nav>
+      <button id="back" class="icon" aria-label="Earlier turn"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button id="fwd" class="icon" aria-label="Later turn"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button id="menu" class="icon" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </nav>
+  </header>
+  <main id="stage" aria-label="Map of Europe">
+    <svg id="map"></svg>
+    <div id="zoom"><button id="zin" class="icon" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" class="icon" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="zfit" class="icon" aria-label="Show whole map"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+    <div id="toast" role="status"></div>
+  </main>
+  <aside id="panel">
+    <div id="tabs" role="tablist"><button id="tab-orders" role="tab">Orders</button><button id="tab-letters" role="tab">Letters</button><button id="tab-powers" role="tab">Powers</button></div>
+    <div id="body"></div>
+    <div id="foot"></div>
+  </aside>
+</div>
+<dialog id="dlg"></dialog>
+<script src="map.js"></script>
+<script src="rules.js"></script>
+<script src="bots.js"></script>
+<script src="talk.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

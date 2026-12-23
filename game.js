@@ -14,6 +14,7 @@ function token(u,extra=''){
   const ink=u.p==='FRA'||u.p==='TUR'||u.p==='RUS'?'#10292e':'#fff';
   return`<g fill="${col(u.p)}" stroke="${extra||'#0b2227'}" stroke-width="${extra?3:1.8}">`+GLYPH[u.t].replace('class="g"',`fill="${ink}" stroke="${ink}" stroke-width="1" stroke-linejoin="round"`).replace('r="4.4"',`r="4.4" fill="${col(u.p)}" stroke-width="2.2"`)+'</g>';
 }
+const STAR='<svg class="star" viewBox="-10 -10 20 20" role="img" aria-label="Supply centre"><path d="M0-9.5L2.35-3.2 9-2.9 3.8 1.2 5.6 7.7 0 4 -5.6 7.7 -3.8 1.2 -9-2.9 -2.35-3.2z"/></svg>';
 const pip=u=>`<svg class="pip" viewBox="-15 -15 30 30">${token(u)}</svg>`;
 
 /* ---------- game record: setup plus every phase's orders; states are replayed from it ---------- */
@@ -98,10 +99,10 @@ function labels(){
     return`<text class="lab${sea?' sea':DARK[o]?' dark':''}" x="${p.x}" y="${p.y+px(R()+f*.95)}" font-size="${px(sea?f*1.05:f)}">${t}</text>`}).join('');
 }
 function centresDraw(){
-  const st=shown(),occ=new Set(st.units.map(u=>pv(u.l))),gone=new Set(st.out.map(u=>pv(u.l))),r=px(Math.max(4.5,Math.min(8,6.5*Math.sqrt(Z))));
+  const st=shown(),occ=new Set(st.units.map(u=>pv(u.l))),gone=new Set(st.out.map(u=>pv(u.l))),r=px(Math.max(6.6,Math.min(11,9*Math.sqrt(Z))));
   const star=(x,y,r)=>{let s='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.42:r;s+=(i?'L':'M')+(x+q*Math.cos(a)).toFixed(2)+' '+(y+q*Math.sin(a)).toFixed(2)}return s+'z'};
   $('scs').innerHTML=D.SCS.map(k=>{let x=PROV[k].x,y=PROV[k].y;if(occ.has(k)){x+=px(R()*1.02);y-=px(R()*.95)}else if(gone.has(k))x-=px(R()*1.1);
-    return`<g pointer-events="none"><circle cx="${x}" cy="${y}" r="${r*1.25}" fill="#10292e"/><path d="${star(x,y,r)}" fill="#fff"/></g>`}).join('');
+    return`<g pointer-events="none"><circle cx="${x}" cy="${y}" r="${r*1.3}" fill="#10292e" stroke="#ffd34d" stroke-width="${r*.17}"/><path d="${star(x,y,r)}" fill="#ffd34d"/></g>`}).join('');
   $('units').after($('scs'));
 }
 function drawBoard(glide){
@@ -128,7 +129,7 @@ function arrows(){
     const w=o.who&&D.unitAt(st,o.who);list.push({p:u.p,t:u.t,l,k:o.k,to:o.to,who:o.who,ok:true,plan:true,cv:u.t==='A'&&o.k==='M'&&!D.armyAdj[l].has(o.to)})}
   else if(st.phase==='R')for(const l in draft){const o=D.parse(draft[l]);if(o)list.push({p:G.me,l,k:o.k,to:o.to,ok:true,plan:true})}
   else for(const l in draft){const o=D.parse(draft[l]);if(o)list.push({p:G.me,l:o.to||l,t:o.t,k:o.k,ok:true,plan:true})}
-  const rr=px(R()),w=px(Math.max(2.6,Math.min(4.6,3.8*Math.sqrt(Z))));
+  const jam=new Set(view===null?clashes().map(c=>c.to):[]),rr=px(R()),w=px(Math.max(2.6,Math.min(4.6,3.8*Math.sqrt(Z))));
   const line=(a,b,s,e)=>{const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1;s=Math.min(s,d*.4);e=Math.min(e,d*.4);return[[a[0]+dx*s/d,a[1]+dy*s/d],[b[0]-dx*e/d,b[1]-dy*e/d]]};
   const head=(a,b,c)=>{const t=Math.atan2(b[1]-a[1],b[0]-a[0]),h=w*3.1,q=n=>[b[0]-h*Math.cos(t+n),b[1]-h*Math.sin(t+n)].map(v=>v.toFixed(1)).join(' ');return`<path d="M${b[0].toFixed(1)} ${b[1].toFixed(1)}L${q(.48)}L${q(-.48)}z" fill="${c}" stroke="#0b2227" stroke-width="${w*.3}" stroke-linejoin="round" pointer-events="none"/>`};
   const stroke=(d,c,dash,o)=>`<path class="arr" d="${d}" stroke="#0b2227" stroke-width="${w*1.65}" opacity="${o*.9}"${dash?` stroke-dasharray="${dash}"`:''}/><path class="arr" d="${d}" stroke="${c}" stroke-width="${w}" opacity="${o}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
@@ -137,7 +138,7 @@ function arrows(){
     const f=list.filter(c=>c.k==='C'&&c.who===pv(r.l)&&c.to===pv(r.to)).map(c=>at(c.l)),a=at(r.l);f.sort((p,q)=>Math.hypot(p[0]-a[0],p[1]-a[1])-Math.hypot(q[0]-a[0],q[1]-a[1]));return[a,...f,at(r.to)]};
   const mid={};
   for(const r of list)if((r.k==='M'||r.k==='R')&&r.to){
-    const pts=route(r),c=r.plan?'#fff':col(r.p),n=pts.length,[s0]=line(pts[0],pts[1],rr*1.15,0),[pe,e1]=line(pts[n-2],pts[n-1],0,view===null||!r.ok||r.k==='R'?rr*.9:rr*.35);
+    const pts=route(r),c=r.plan?(jam.has(pv(r.to))?'#ff7a5f':'#fff'):col(r.p),n=pts.length,[s0]=line(pts[0],pts[1],rr*1.15,0),[pe,e1]=line(pts[n-2],pts[n-1],0,view===null||!r.ok||r.k==='R'?rr*.9:rr*.35);
     const q=[s0,...pts.slice(1,-1),e1];mid[pv(r.l)]=n>2?pts[1]:[(s0[0]+e1[0])/2,(s0[1]+e1[1])/2];
     const base=line(q[q.length-2],e1,0,w*2);out.push(stroke(P([...q.slice(0,-1),base[1]]),c,r.ok?'':`${w*2.2} ${w*2.4}`,1)+head(q[q.length-2],e1,c));
     if(!r.ok){const m=n>2?pts[1]:[e1[0]*.8+s0[0]*.2,e1[1]*.8+s0[1]*.2],k=w*1.7;out.push(`<path class="arr" d="M${m[0]-k} ${m[1]-k}L${m[0]+k} ${m[1]+k}M${m[0]+k} ${m[1]-k}L${m[0]-k} ${m[1]+k}" stroke="#0b2227" stroke-width="${w*2.2}"/><path class="arr" d="M${m[0]-k} ${m[1]-k}L${m[0]+k} ${m[1]+k}M${m[0]+k} ${m[1]-k}L${m[0]-k} ${m[1]+k}" stroke="#ff7a5f" stroke-width="${w*1.1}"/>`)}
@@ -215,6 +216,13 @@ function hot(){
   $('hot').innerHTML=T.map(t=>`<path class="hot${t.cv?' cv':''}" d="${PROV[t.k].d}"/>`).join('')+(sel&&view===null?`<path class="pickd" d="${PROV[pv(sel)].d}"/>`:'');
 }
 
+// Places that two or more of your own units are ordered to enter: [{to, from: [places]}]
+function clashes(){
+  const by={};for(const l in draft){const o=D.parse(draft[l]);if(o&&(o.k==='M'||o.k==='R'))(by[pv(o.to)]||(by[pv(o.to)]=[])).push(pv(l))}
+  return Object.keys(by).filter(k=>by[k].length>1).map(k=>({to:k,from:by[k]}));
+}
+const clashText=(c,L)=>`Your units in ${listOf(c.from.map(k=>PROV[k].n))} are ${c.from.length>2?'all':'both'} heading for ${PROV[c.to].n}. ${L.phase==='R'?`They would ${c.from.length>2?'all':'both'} be disbanded.`:'Only one can get in, and if they are equally strong neither moves.'}`;
+
 /* ---------- words ---------- */
 function say(s,st){const o=D.parse(s);if(!o)return s;
   const u=w=>{const x=D.unitAt(st,w);return (x?(x.p!==G.me?NAMES[x.p]+"'s ":'')+kind(x.t).toLowerCase()+' in ':'')+PROV[w].n};
@@ -274,7 +282,7 @@ function sendButton(F,L){
   if(L.phase==='M'){n=L.units.filter(u=>u.p===me&&!draft[u.l]).length;if(n)t=`Send orders (${n===1?'1 unit holds':n+' units hold'})`}
   if(L.phase==='R'){t='Send retreats';n=L.out.filter(u=>u.p===me&&!draft[u.l]).length;if(n)t=`Send retreats (${n} disbanded)`}
   if(L.phase==='A'){const c=D.buildCount(L,me);t=c>0?'Send builds':'Send disbands';n=Math.abs(c)-Object.keys(draft).length;if(n>0)t+=c>0?` (${n} unused)`:` (${n} chosen for you)`}
-  F.innerHTML=`<button class="go" id="send"${busy?' disabled':''}>${busy?'The other powers are deciding':t}</button>`;$('send').onclick=send;
+  F.innerHTML=`<button class="go" id="send"${busy?' disabled':''}>${busy?'The other powers are deciding':t}</button>`;$('send').onclick=()=>{const c=L.phase==='A'?[]:clashes();if(c.length)ask('Send these orders?',c.map(x=>clashText(x,L)).join(' '),'Send anyway',send);else send()};
 }
 function orders(B,L){
   const me=G.me;
@@ -287,7 +295,7 @@ function orders(B,L){
     if(L.phase==='R')hint=u.opts.length?'This unit was driven out. Where should it retreat?':'This unit has nowhere to go and will be disbanded.';
     let chips='';
     if(tmp&&tmp.coasts){hint='Which coast?';chips=tmp.coasts.map((l,i)=>`<button data-c="${i}">${COAST[l.slice(4)]}</button>`).join('')}
-    else chips=T.map((t,i)=>`<button data-i="${i}"${PROV[t.k].sc?' class="sc"':''}>${tmp&&mode==='S'&&t.k===tmp.who?'Hold in '+PROV[t.k].n:PROV[t.k].n}${t.cv?' by sea':''}</button>`).join('');
+    else chips=T.map((t,i)=>`<button data-i="${i}"${PROV[t.k].sc?' class="sc"':''}>${PROV[t.k].sc?STAR:''}${tmp&&mode==='S'&&t.k===tmp.who?'Hold in '+PROV[t.k].n:PROV[t.k].n}${t.cv?' by sea':''}</button>`).join('');
     B.innerHTML=`<div class="sel">${pip(u)}<h2>${kind(u.t)} in ${full(u.l)}</h2><button class="icon" id="shut" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`+
       (L.phase==='M'?`<div class="modes">${[['M','Move'],['S','Support'],['C','Convoy'],['H','Hold']].filter(m=>m[0]==='H'||m[0]==='M'||can[m[0]]).map(m=>`<button data-m="${m[0]}" aria-pressed="${mode===m[0]}">${m[1]}</button>`).join('')}</div>`:`<div class="modes"><button data-m="X">Disband</button></div>`)+
       `<p class="hint">${hint}</p><div class="chips">${chips}</div>`;
@@ -297,8 +305,8 @@ function orders(B,L){
     B.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const t=tmp;tmp=null;t.f(t.coasts[b.dataset.c],{})});
     return;
   }
-  const list=(L.phase==='R'?L.out:L.units).filter(u=>u.p===me);
-  B.innerHTML=`<p class="hint">${L.phase==='R'?'Tap a unit that was driven out to choose its retreat.':'Tap one of your units on the map or in this list.'}</p><ul class="rows">${list.map((u,i)=>`<li><button class="r" data-i="${i}">${pip(u)}<span>${full(u.l)}<br><small>${draft[u.l]?esc(say(draft[u.l],L)):'No order yet'}</small></span></button>${draft[u.l]?`<button class="icon" data-x="${i}" aria-label="Clear order for ${full(u.l)}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`:''}</li>`).join('')}</ul>`;
+  const list=(L.phase==='R'?L.out:L.units).filter(u=>u.p===me),jam=clashes();
+  B.innerHTML=jam.map(c=>`<p class="bad" role="status">${clashText(c,L)}</p>`).join('')+`<p class="hint">${L.phase==='R'?'Tap a unit that was driven out to choose its retreat.':'Tap one of your units on the map or in this list.'}</p><ul class="rows">${list.map((u,i)=>`<li><button class="r" data-i="${i}">${pip(u)}<span>${full(u.l)}<br><small>${draft[u.l]?esc(say(draft[u.l],L)):'No order yet'}</small></span></button>${draft[u.l]?`<button class="icon" data-x="${i}" aria-label="Clear order for ${full(u.l)}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`:''}</li>`).join('')}</ul>`;
   B.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const u=list[b.dataset.i];select(u.l);show(u.l)});
   B.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{drop(list[b.dataset.x].l);save();draw()});
 }
@@ -315,11 +323,19 @@ function builds(B,L){
   const T=targets();B.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>T[b.dataset.t].go());
   B.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{delete draft[keys[b.dataset.x]];save();draw()});
 }
+// Centres only change hands after autumn, so a report from before then says what is still to come.
+function tally(i){
+  const h=hist[i].st,n=hist[i+1]&&hist[i+1].st;if(!n||h.phase==='A')return'';
+  if(h.season==='F')return n.phase==='R'&&i+2===hist.length?'Supply centres are counted once the retreats are over.':'';
+  const s=n.units.filter(u=>u.p===G.me&&PROV[pv(u.l)].sc&&n.owner[pv(u.l)]!==G.me).map(u=>PROV[pv(u.l)].n);
+  return'Supply centres, the places with a gold star, are counted after autumn, so none change hands in spring.'+(s.length?` You will gain ${listOf(s)} if your unit${s.length>1?'s are':' is'} still there then.`:'');
+}
 function report(B){
   const h=hist[view];let news=headlines(view);
   if(view===G.shown)for(let i=view+1;i<hist.length-1;i++)news=news.concat(headlines(i));
   const by=[G.me,...POWERS.filter(p=>p!==G.me)].map(p=>[p,h.report.filter(r=>r.p===p)]).filter(x=>x[1].length);
-  B.innerHTML=(news.length?`<p class="lead">${news.join(' ')}</p>`:`<p class="lead">${h.st.phase==='M'?'No centres changed hands.':''}</p>`)+by.map(([p,a])=>`<h3 class="grp"><i style="background:${col(p)}"></i>${NAMES[p]}</h3><ul class="rows">${a.map(r=>{const t=tell(r);return`<li><div class="r" style="min-height:34px"><span>${t.n} ${t.a}</span>${t.b?`<small class="bad">${t.b}</small>`:''}</div></li>`}).join('')}</ul>`).join('');
+  const count=tally(view);
+  B.innerHTML=(news.length?`<p class="lead">${news.join(' ')}</p>`:!count&&h.st.phase==='M'?'<p class="lead">No centres changed hands.</p>':'')+(count?`<p class="hint">${count}</p>`:'')+by.map(([p,a])=>`<h3 class="grp"><i style="background:${col(p)}"></i>${NAMES[p]}</h3><ul class="rows">${a.map(r=>{const t=tell(r);return`<li><div class="r" style="min-height:34px"><span>${t.n} ${t.a}</span>${t.b?`<small class="bad">${t.b}</small>`:''}</div></li>`}).join('')}</ul>`).join('');
   B.scrollTop=0;
 }
 function powers(B,st){
@@ -437,8 +453,8 @@ function ask(t,p,yes,f){openDlg(`<h2>${t}</h2><p>${p}</p><div class="end"><butto
 function help(back){openDlg(`<h2>How to play</h2>
 <p>Each year has a spring and an autumn turn. You give every unit an order, the other powers do the same in secret, and all orders happen together.</p>
 <h3>Orders</h3><ul><li><b>Move</b> to a neighbouring place. Armies walk, fleets keep to seas and coasts.</li><li><b>Support</b> another unit's move, or help it hold. Each support adds one to its strength.</li><li><b>Convoy</b> an army across the water with fleets at sea. Pick a far coast for the army and your fleets are ordered for you.</li><li><b>Hold</b> stays put. Units without an order hold.</li></ul>
-<h3>Conflict</h3><p>Every unit has a strength of one. The stronger side wins, and a tie means nobody moves. Attacking a supporting unit cuts its support. A beaten unit must retreat or disband.</p>
-<h3>Supply centres</h3><p>Starred places are supply centres. After autumn you own the ones you occupy, and you keep them until someone else occupies them in autumn. In winter you build or disband until your units match your centres. New units appear only in your own free home centres.</p>
+<h3>Conflict</h3><p>Every unit has a strength of one. The stronger side wins, and a tie means nobody moves, even between two of your own units. Attacking a supporting unit cuts its support. A beaten unit must retreat or disband.</p>
+<h3>Supply centres</h3><p>Places with a gold star are supply centres. Only these change colour. After autumn you own the ones you occupy, and you keep them until someone else occupies them in autumn. In winter you build or disband until your units match your centres. New units appear only in your own free home centres.</p>
 ${ALONE?'':`<h3>Letters</h3><p>Write to any power before you send your orders. Name places and say what you offer. Clear promises are written down, and the report tells you when one is broken. Ministers remember whether you kept yours, and some of them lie.</p>`}
 <h3>The map</h3><p>Drag to move, pinch or scroll to zoom, tap a place for its name. The arrows at the top look back through earlier turns.</p>${ALONE?'<p>Your game is saved in this browser, on this device. Clearing the browser’s data removes it.</p>':''}
 <div class="end"><button class="go" id="no">${back?'Back':'Return to the game'}</button></div>`);$('no').onclick=()=>back?back():closeDlg()}

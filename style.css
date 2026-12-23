@@ -42,7 +42,8 @@ header nav{display:flex}
 .modes button[aria-pressed=true]{background:var(--ink);color:var(--deep)}
 .chips{display:flex;gap:6px;overflow-x:auto;margin:0 -16px;padding:2px 16px 4px;scrollbar-width:none}
 .chips button{flex:none;min-height:44px;padding:4px 14px;border-radius:22px;border:1.5px solid var(--line)}
-.chips button.sc{border-color:var(--ink)}
+.chips button.sc{border-color:#ffd34d}
+.star{width:15px;height:15px;margin-right:6px;vertical-align:-1.5px;fill:#ffd34d}
 .rows{list-style:none;margin:0;padding:0}
 .rows li{display:flex;align-items:center;gap:10px;border-bottom:1px solid #2f748066}
 .rows li:last-child{border:0}
